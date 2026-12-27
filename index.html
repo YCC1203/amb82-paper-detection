@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基於 AMB82-Mini 之即時紙屑影像辨識與無線串流監控系統｜期末專題成果報告</title>
+  <meta name="description" content="基於 AMB82-Mini、YOLOv7-tiny、RTSP 即時串流與蜂鳴器警示之紙屑視覺辨識系統專題報告。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Reading Progress Bar -->
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        <span>AMB82-Mini AI Vision</span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="切換導覽選單" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks" aria-label="章節導覽">
+        <a href="#sec-title">1. 題目</a>
+        <a href="#sec-author">2. 人員</a>
+        <a href="#sec-features">3. 功能</a>
+        <a href="#sec-architecture">4. 方塊圖</a>
+        <a href="#sec-software">5. 軟體流程</a>
+        <a href="#sec-debug">6. 整合除錯</a>
+        <a href="#sec-verify">7. 系統驗證</a>
+        <a href="#sec-demo">8. 成果展示</a>
+        <a href="#sec-reflection">9. 個人心得</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero / Section 1: 實作題目 -->
+    <section id="sec-title" class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <span class="badge-num">01</span>
+          <span>實作題目｜Embedded Edge AI Project Report</span>
+        </div>
+        <h1 class="hero-title">
+          基於 AMB82-Mini 之即時紙屑影像辨識<br class="desktop-br" />
+          與無線串流監控系統
+        </h1>
+        <p class="hero-subtitle">
+          Real-Time Paper Scrap Detection and Wireless Video Streaming System Based on AMB82-Mini
+        </p>
+        <p class="hero-lead">
+          以 Realtek AMB82-Mini 嵌入式 AI 開發板為核心，透過自建 200 張紙屑資料集訓練之輕量化
+          <strong>YOLOv7-tiny</strong> 模型於邊緣端即時偵測地面紙屑（<code>paper</code>），同步結合
+          <strong>1080p RTSP 無線串流</strong>、<strong>OSD 即時標記框</strong>與
+          <strong>Pin 8 蜂鳴器聲響警示</strong>，讓使用者可直接透過手機熱點與 VLC Media Player 遠端監控辨識畫面。
+        </p>
+
+        <div class="hero-metrics">
+          <div class="metric-card">
+            <span class="metric-label">邊緣推論模型</span>
+            <strong class="metric-value">YOLOv7-tiny</strong>
+            <span class="metric-sub">200 張自標註資料集</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">實測辨識信心值</span>
+            <strong class="metric-value accent">87% – 96%</strong>
+            <span class="metric-sub">目標類別：paper</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">串流畫質與延遲</span>
+            <strong class="metric-value">1080p / ~0.5–1s</strong>
+            <span class="metric-sub">H.264 2 Mbps via RTSP</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">即時硬體回饋</span>
+            <strong class="metric-value">1200 Hz 蜂鳴器</strong>
+            <span class="metric-sub">非阻塞 2 秒冷卻防抖</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#sec-demo" class="btn btn-primary">觀看實測成果影片</a>
+          <a href="#sec-architecture" class="btn btn-secondary">檢視系統架構與流程圖</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 實作人員 -->
+    <section id="sec-author" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">02</span>
+          <div>
+            <h2>實作人員</h2>
+            <p class="section-desc">專題製作人員資訊與開發環境配置</p>
+          </div>
+        </div>
+
+        <div class="author-grid">
+          <div class="card author-card">
+            <div class="avatar" aria-hidden="true">陳</div>
+            <div class="author-info">
+              <div class="author-tags">
+                <span class="pill pill-blue">電機 3A</span>
+                <span class="pill pill-slate">個人實作</span>
+              </div>
+              <h3>陳畇辰</h3>
+              <p class="student-id">學號：<code>01353016</code></p>
+              <p class="author-role">
+                負責項目：紙屑資料蒐集與 Roboflow 標註（200 張）、Google Colab YOLOv7-tiny 模型訓練與轉檔、AMB82-Mini 雙通道串流與蜂鳴器韌體開發、軟硬體整合除錯與實機驗證。
+              </p>
+            </div>
+          </div>
+
+          <div class="card env-card">
+            <h4>開發平台與核心工具</h4>
+            <ul class="spec-list">
+              <li><span>開發板</span><strong>Realtek AMB82-Mini (Ameba Pro2)</strong></li>
+              <li><span>韌體環境</span><strong>Arduino IDE + Ameba Pro2 SDK</strong></li>
+              <li><span>資料標註</span><strong>Roboflow（類別：<code>paper</code>）</strong></li>
+              <li><span>模型訓練</span><strong>Google Colab / YOLOv7-tiny</strong></li>
+              <li><span>串流端點</span><strong>手機 Wi-Fi 熱點 + VLC Media Player</strong></li>
+              <li><span>警示輸出</span><strong>主動／無源蜂鳴器模組（PWM Pin 8）</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 系統功能說明 -->
+    <section id="sec-features" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">03</span>
+          <div>
+            <h2>系統功能說明</h2>
+            <p class="section-desc">整合邊緣視覺推論、高畫質無線串流、OSD 畫面疊加與即時聲響提醒四大核心功能</p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card feature-card">
+            <div class="feature-icon icon-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 8V5a3 3 0 0 1 3-3h3M22 8V5a3 3 0 0 0-3-3h-3M2 16v3a3 3 0 0 0 3 3h3M22 16v3a3 3 0 0 1-3 3h-3"/>
+                <rect x="7" y="7" width="10" height="10" rx="2"/>
+              </svg>
+            </div>
+            <h3>1. 邊緣端即時紙屑辨識</h3>
+            <p>
+              使用自拍並以 Roboflow 手動標註之 200 張紙屑影像資料集，於 Google Colab 訓練輕量化
+              <strong>YOLOv7-tiny</strong> 模型後轉檔部署至 AMB82-Mini NPU。以獨立的
+              <code>576×320 @ 10 FPS (RGB)</code> 通道執行即時推論，精準辨識地面紙屑類別（<code>paper</code>）。
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon icon-cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="14" rx="2"/>
+                <path d="M8 20h8M12 18v2"/>
+                <circle cx="12" cy="11" r="2.5"/>
+              </svg>
+            </div>
+            <h3>2. 1080p RTSP 無線影像串流</h3>
+            <p>
+              AMB82-Mini 啟動後自動連線至手機分享的 Wi-Fi 熱點並建立本地 RTSP 串流伺服器。主影像通道輸出
+              <code>1920×1080 (Full HD) @ 30 FPS</code> 之 H.264 編碼串流，並將位元率限制於
+              <code>2 Mbps</code> 以兼顧畫面清晰度與行動網路流暢性，讓手機端 VLC Media Player 即開即看。
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon icon-indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path d="M7 9h4v6H7zM14 9h3M14 13h3"/>
+              </svg>
+            </div>
+            <h3>3. OSD 即時辨識框與信心值疊加</h3>
+            <p>
+              透過 <code>VideoStreamOverlay (OSD)</code> 模組，將 AI 推論回傳的 0.00～1.00 正規化邊界座標即時對應至
+              1920×1080 像素座標，在串流影像上直接疊加<strong>白色邊界框（3 px）</strong>與<strong>青色文字標籤（<code>paper + 信心分數</code>）</strong>，不需手機端二次運算。
+            </p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon icon-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </div>
+            <h3>4. 蜂鳴器非阻塞即時聲響警示</h3>
+            <p>
+              當系統偵測到 <code>paper</code> 且信心值達設定門檻時，即觸發 <code>Pin 8</code> 蜂鳴器輸出
+              <code>1200 Hz</code>、長度 <code>200 ms</code> 的提示音。採用基於 <code>millis()</code>
+              的非阻塞計時與 <code>2000 ms</code> 冷卻防抖設計，避免連續刺耳尖叫，同時不影響影像串流與辨識幀率。
+            </p>
+          </article>
+        </div>
+
+        <div class="card table-card mt-24">
+          <div class="table-head">
+            <h4>系統關鍵參數規格總表</h4>
+            <span class="pill pill-slate">對應韌體：ObjectDetectionLoop.ino</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>模組項目</th>
+                  <th>設定參數</th>
+                  <th>設計目的</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>主串流通道 (<code>CHANNEL 0</code>)</td>
+                  <td><code>1920×1080 (FHD)</code> / 30 FPS / H.264 / 2 Mbps</td>
+                  <td>提供手機 VLC 端清晰、低延遲且不易壅塞的即時監控影像</td>
+                </tr>
+                <tr>
+                  <td>AI 推論通道 (<code>CHANNELNN 3</code>)</td>
+                  <td><code>576×320</code> / 10 FPS / RGB</td>
+                  <td>降低神經網路輸入運算負擔，維持穩定的邊緣推論速度</td>
+                </tr>
+                <tr>
+                  <td>物件偵測模型</td>
+                  <td>客製化 YOLOv7-tiny（類別 ID <code>0</code>：<code>paper</code>）</td>
+                  <td>針對地面紙屑特徵最佳化，避免通用模型缺乏紙屑類別問題</td>
+                </tr>
+                <tr>
+                  <td>OSD 疊加樣式</td>
+                  <td>白框（線寬 3 px）+ 青字（<code>paper &lt;score&gt;</code>）</td>
+                  <td>於深淺地面皆具備高對比可視性，即時回報辨識信心分數</td>
+                </tr>
+                <tr>
+                  <td>蜂鳴器警示邏輯</td>
+                  <td><code>Pin 8</code> / 1200 Hz / 持續 200 ms / 冷卻 2000 ms</td>
+                  <td>提供直覺聽覺回饋，並以非阻塞計時防止卡住主迴圈</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: 系統方塊圖 及 系統運作說明 -->
+    <section id="sec-architecture" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">04</span>
+          <div>
+            <h2>系統方塊圖及系統運作說明</h2>
+            <p class="section-desc">完整呈現 AMB82-Mini 雙通道影像管線、邊緣 AI 推論、無線網路與手機端 VLC 監控之資料流</p>
+          </div>
+        </div>
+
+        <div class="card diagram-card">
+          <div class="diagram-caption-bar">
+            <span class="diagram-title">圖 4-1：AMB82-Mini 即時紙屑辨識與無線串流系統方塊圖</span>
+            <span class="pill pill-blue">雙通道硬體管線架構</span>
+          </div>
+
+          <div class="svg-scroll">
+            <svg viewBox="0 0 980 430" class="arch-svg" role="img" aria-label="系統方塊圖">
+              <defs>
+                <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+                </marker>
+                <marker id="arrowCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891B2"/>
+                </marker>
+                <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+                </marker>
+                <marker id="arrowSlate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+                <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+                </filter>
+              </defs>
+
+              <!-- Outer AMB82-Mini Container -->
+              <rect x="20" y="22" width="620" height="386" rx="18" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="7 5"/>
+              <rect x="38" y="10" width="235" height="24" rx="12" fill="#1E293B"/>
+              <text x="155" y="26" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">AMB82-Mini 邊緣運算核心板</text>
+
+              <!-- Camera Sensor -->
+              <g filter="url(#softShadow)">
+                <rect x="42" y="145" width="132" height="92" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+                <rect x="42" y="145" width="132" height="28" rx="12" fill="#EFF6FF"/>
+                <text x="108" y="164" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700">影像擷取模組</text>
+                <text x="108" y="194" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">板載 CMOS 鏡頭</text>
+                <text x="108" y="216" text-anchor="middle" fill="#64748B" font-size="11">雙通道同步分流</text>
+              </g>
+
+              <!-- Channel 0: Video Streamer -> RTSP -->
+              <g filter="url(#softShadow)">
+                <rect x="226" y="54" width="175" height="82" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+                <text x="313" y="79" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700">CHANNEL 0 主影像通道</text>
+                <text x="313" y="100" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="600">1920×1080 @ 30 FPS</text>
+                <text x="313" y="120" text-anchor="middle" fill="#64748B" font-size="11">H.264 編碼 / 2 Mbps 限流</text>
+              </g>
+
+              <!-- OSD + RTSP Server -->
+              <g filter="url(#softShadow)">
+                <rect x="446" y="54" width="172" height="108" rx="12" fill="#FFFFFF" stroke="#0891B2" stroke-width="2"/>
+                <rect x="446" y="54" width="172" height="28" rx="12" fill="#ECFEFF"/>
+                <text x="532" y="73" text-anchor="middle" fill="#0E7490" font-size="12" font-weight="700">OSD 疊加 + RTSP</text>
+                <text x="532" y="101" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="600">繪製白框與 paper 分數</text>
+                <text x="532" y="122" text-anchor="middle" fill="#64748B" font-size="11">StreamIO → RTSP Server</text>
+                <text x="532" y="143" text-anchor="middle" fill="#0891B2" font-size="11" font-weight="600">rtsp://&lt;IP&gt;:554</text>
+              </g>
+
+              <!-- Channel 3: NN Input -->
+              <g filter="url(#softShadow)">
+                <rect x="226" y="216" width="175" height="82" rx="12" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.8"/>
+                <text x="313" y="241" text-anchor="middle" fill="#0E7490" font-size="12" font-weight="700">CHANNEL 3 AI 通道</text>
+                <text x="313" y="262" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="600">576×320 @ 10 FPS</text>
+                <text x="313" y="282" text-anchor="middle" fill="#64748B" font-size="11">RGB 格式 → StreamIO NN</text>
+              </g>
+
+              <!-- NPU YOLOv7-tiny -->
+              <g filter="url(#softShadow)">
+                <rect x="446" y="210" width="172" height="94" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+                <rect x="446" y="210" width="172" height="28" rx="12" fill="#EEF2FF"/>
+                <text x="532" y="229" text-anchor="middle" fill="#4338CA" font-size="12" font-weight="700">AI 物件辨識引擎</text>
+                <text x="532" y="257" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">YOLOv7-tiny (NPU)</text>
+                <text x="532" y="278" text-anchor="middle" fill="#64748B" font-size="11">輸出 paper 座標與信心值</text>
+              </g>
+
+              <!-- Buzzer Control -->
+              <g filter="url(#softShadow)">
+                <rect x="446" y="330" width="172" height="62" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+                <text x="532" y="355" text-anchor="middle" fill="#B45309" font-size="12" font-weight="700">蜂鳴器警示模組 (Pin 8)</text>
+                <text x="532" y="376" text-anchor="middle" fill="#78350F" font-size="11">1200 Hz / 200 ms / 冷卻 2 s</text>
+              </g>
+
+              <!-- External Wireless Hotspot -->
+              <g filter="url(#softShadow)">
+                <rect x="690" y="64" width="265" height="96" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+                <rect x="690" y="64" width="265" height="28" rx="14" fill="#EFF6FF"/>
+                <text x="822" y="83" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700">無線傳輸層（區域網路）</text>
+                <text x="822" y="114" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">手機 Wi-Fi 熱點基地台</text>
+                <text x="822" y="138" text-anchor="middle" fill="#64748B" font-size="11">配發區域 IP 並承載 RTSP 影音封包</text>
+              </g>
+
+              <!-- Smartphone VLC Player -->
+              <g filter="url(#softShadow)">
+                <rect x="690" y="210" width="265" height="114" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+                <rect x="690" y="210" width="265" height="30" rx="14" fill="#0F172A"/>
+                <text x="822" y="230" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">手機端監控顯示（VLC App）</text>
+                <text x="822" y="264" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">即時顯示辨識畫面</text>
+                <text x="822" y="286" text-anchor="middle" fill="#0891B2" font-size="11.5" font-weight="600">呈現白框 + paper 信心值 (87–96%)</text>
+                <text x="822" y="307" text-anchor="middle" fill="#64748B" font-size="11">端對端串流延遲約 0.5 ～ 1.0 秒</text>
+              </g>
+
+              <!-- USB Power Note -->
+              <g filter="url(#softShadow)">
+                <rect x="690" y="346" width="265" height="50" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+                <text x="822" y="368" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">筆電 USB 供電與序列埠除錯</text>
+                <text x="822" y="385" text-anchor="middle" fill="#64748B" font-size="11">115200 bps 輸出 IP、RTSP URL 與偵測日誌</text>
+              </g>
+
+              <!-- Arrows -->
+              <!-- Camera to CH0 -->
+              <path d="M 174 170 L 198 170 L 198 95 L 222 95" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+              <!-- Camera to CH3 -->
+              <path d="M 174 210 L 198 210 L 198 257 L 222 257" fill="none" stroke="#0891B2" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+              <!-- CH0 to OSD/RTSP -->
+              <path d="M 401 95 L 442 95" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+              <!-- CH3 to NPU -->
+              <path d="M 401 257 L 442 257" fill="none" stroke="#0891B2" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
+              <!-- NPU to OSD (Bounding Box) -->
+              <path d="M 532 210 L 532 166" fill="none" stroke="#0891B2" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrowCyan)"/>
+              <text x="580" y="191" text-anchor="middle" fill="#0E7490" font-size="10.5" font-weight="600">座標與分數</text>
+              <!-- NPU to Buzzer -->
+              <path d="M 532 304 L 532 326" fill="none" stroke="#D97706" stroke-width="2.2" marker-end="url(#arrowAmber)"/>
+              <!-- RTSP to Hotspot -->
+              <path d="M 618 108 L 686 108" fill="none" stroke="#2563EB" stroke-width="2.4" marker-end="url(#arrowBlue)"/>
+              <text x="652" y="99" text-anchor="middle" fill="#1D4ED8" font-size="10.5" font-weight="700">Wi-Fi</text>
+              <!-- Hotspot to VLC -->
+              <path d="M 822 160 L 822 206" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowSlate)"/>
+              <text x="862" y="187" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">RTSP 串流</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="ops-grid mt-24">
+          <div class="card ops-step">
+            <span class="step-badge">階段 1</span>
+            <h4>網路連線與雙通道初始化</h4>
+            <p>
+              上電後 AMB82-Mini 先連線至手機 Wi-Fi 熱點並透過 Serial Monitor 印出配發之區域 IP 與 RTSP 埠號（預設 554）；接著同步開啟
+              <code>CHANNEL 0</code>（1080p H.264 串流）與 <code>CHANNEL 3</code>（576×320 RGB 推論）兩條獨立管線，確保高畫質傳輸與 AI 辨識互不拖累。
+            </p>
+          </div>
+          <div class="card ops-step">
+            <span class="step-badge">階段 2</span>
+            <h4>邊緣端推論與 OSD 座標映射</h4>
+            <p>
+              <code>CHANNEL 3</code> 的影像透過 <code>StreamIO</code> 送入板載 NPU 執行 YOLOv7-tiny 推論。主迴圈取得每筆偵測結果後，將正規化浮點座標乘以
+              1920×1080 解析度換算成像素位置，即時以 <code>OSD.drawRect</code> 與 <code>OSD.drawText</code> 疊加至主串流畫面。
+            </p>
+          </div>
+          <div class="card ops-step">
+            <span class="step-badge">階段 3</span>
+            <h4>手機 VLC 串流觀看與蜂鳴器連動</h4>
+            <p>
+              使用者在手機 VLC Media Player 輸入 <code>rtsp://&lt;IP&gt;:554</code> 即可即時觀看帶有 <code>paper</code> 辨識框與信心分數的監控畫面；同時韌體偵測到
+              <code>paper</code> 且分數達門檻時，自動觸發 Pin 8 蜂鳴器鳴響 200 ms，達成視覺與聽覺雙重警示。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: 軟體流程圖 及 軟體設計流程 -->
+    <section id="sec-software" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">05</span>
+          <div>
+            <h2>軟體流程圖及軟體設計流程</h2>
+            <p class="section-desc">包含離線 AI 模型訓練部署管線、板端韌體執行流程圖與關鍵程式碼設計解析</p>
+          </div>
+        </div>
+
+        <!-- Part A: Offline Model Pipeline -->
+        <div class="card diagram-card">
+          <div class="diagram-caption-bar">
+            <span class="diagram-title">圖 5-1：客製化紙屑辨識模型訓練與部署流程</span>
+            <span class="pill pill-indigo">離線訓練管線</span>
+          </div>
+          <div class="pipeline-steps">
+            <div class="pipe-node">
+              <span class="pipe-num">1</span>
+              <h4>實體紙屑拍攝</h4>
+              <p>實際拍攝約 200 張不同角度、大小與背景之紙屑照片作為原始資料集。</p>
+            </div>
+            <div class="pipe-arrow" aria-hidden="true">→</div>
+            <div class="pipe-node">
+              <span class="pipe-num">2</span>
+              <h4>Roboflow 標註</h4>
+              <p>逐張框選紙屑目標並建立單一類別 <code>paper</code>，完成資料集切分與匯出。</p>
+            </div>
+            <div class="pipe-arrow" aria-hidden="true">→</div>
+            <div class="pipe-node">
+              <span class="pipe-num">3</span>
+              <h4>Colab 訓練模型</h4>
+              <p>於 Google Colab GPU 環境訓練輕量化 <strong>YOLOv7-tiny</strong> 偵測權重。</p>
+            </div>
+            <div class="pipe-arrow" aria-hidden="true">→</div>
+            <div class="pipe-node">
+              <span class="pipe-num">4</span>
+              <h4>轉檔與燒錄部署</h4>
+              <p>轉換為 AMB82-Mini 專用模型格式，更新 <code>ObjectClassList.h</code> 並燒錄韌體。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part B: Runtime Firmware Flowchart SVG -->
+        <div class="card diagram-card mt-24">
+          <div class="diagram-caption-bar">
+            <span class="diagram-title">圖 5-2：AMB82-Mini 韌體主程式軟體流程圖（ObjectDetectionLoop.ino）</span>
+            <span class="pill pill-cyan">Runtime 執行流程</span>
+          </div>
+
+          <div class="svg-scroll">
+            <svg viewBox="0 0 960 540" class="flow-svg" role="img" aria-label="軟體流程圖">
+              <defs>
+                <marker id="fArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+                <marker id="fArrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                </marker>
+                <marker id="fArrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+                </marker>
+              </defs>
+
+              <!-- Left Column: setup() -->
+              <rect x="20" y="18" width="290" height="504" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+              <text x="165" y="44" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="800">setup() 初始化階段</text>
+
+              <!-- Start Oval -->
+              <rect x="95" y="64" width="140" height="38" rx="19" fill="#0F172A"/>
+              <text x="165" y="88" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">系統上電啟動</text>
+
+              <!-- Wi-Fi Connect -->
+              <rect x="46" y="128" width="238" height="52" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+              <text x="165" y="150" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700">Serial (115200) 與 Wi-Fi 連線</text>
+              <text x="165" y="169" text-anchor="middle" fill="#64748B" font-size="11">連線手機熱點並取得區域 IP</text>
+
+              <!-- WiFi Decision -->
+              <polygon points="165,204 238,238 165,272 92,238" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+              <text x="165" y="242" text-anchor="middle" fill="#1E40AF" font-size="11.5" font-weight="700">連線成功？</text>
+              <!-- No loop back -->
+              <path d="M 92 238 L 34 238 L 34 154 L 44 154" fill="none" stroke="#DC2626" stroke-width="1.6" marker-end="url(#fArrowRed)"/>
+              <text x="64" y="230" text-anchor="middle" fill="#DC2626" font-size="10.5" font-weight="700">否 (延遲 2s)</text>
+
+              <!-- Dual Channel + RTSP + NN Init -->
+              <rect x="46" y="300" width="238" height="72" rx="10" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.8"/>
+              <text x="165" y="322" text-anchor="middle" fill="#0E7490" font-size="12" font-weight="700">雙通道影像與模型初始化</text>
+              <text x="165" y="341" text-anchor="middle" fill="#334155" font-size="11">CH0: FHD 30fps H.264 (2Mbps) → RTSP</text>
+              <text x="165" y="359" text-anchor="middle" fill="#334155" font-size="11">CH3: 576×320 RGB → YOLOv7-tiny</text>
+
+              <!-- StreamIO & OSD begin -->
+              <rect x="46" y="398" width="238" height="58" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+              <text x="165" y="421" text-anchor="middle" fill="#4338CA" font-size="12" font-weight="700">啟動 StreamIO 與 OSD 繪圖層</text>
+              <text x="165" y="441" text-anchor="middle" fill="#64748B" font-size="11">Camera.channelBegin() + OSD.begin()</text>
+
+              <!-- Setup internal arrows -->
+              <line x1="165" y1="102" x2="165" y2="124" stroke="#475569" stroke-width="1.8" marker-end="url(#fArrow)"/>
+              <line x1="165" y1="180" x2="165" y2="200" stroke="#475569" stroke-width="1.8" marker-end="url(#fArrow)"/>
+              <line x1="165" y1="272" x2="165" y2="296" stroke="#059669" stroke-width="1.8" marker-end="url(#fArrowGreen)"/>
+              <text x="182" y="288" fill="#059669" font-size="10.5" font-weight="700">是</text>
+              <line x1="165" y1="372" x2="165" y2="394" stroke="#475569" stroke-width="1.8" marker-end="url(#fArrow)"/>
+
+              <!-- Right Column: loop() -->
+              <rect x="342" y="18" width="598" height="504" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+              <text x="641" y="44" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="800">loop() 即時推論、OSD 繪製與蜂鳴器控制迴圈</text>
+
+              <!-- Transition setup -> loop -->
+              <path d="M 284 427 L 326 427 L 326 94 L 374 94" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#fArrow)"/>
+
+              <!-- Step 1: Get Result & Clear Bitmap -->
+              <rect x="378" y="68" width="260" height="54" rx="10" fill="#FFFFFF" stroke="#0891B2" stroke-width="1.8"/>
+              <text x="508" y="91" text-anchor="middle" fill="#0E7490" font-size="12" font-weight="700">取得 AI 推論結果並重置畫布</text>
+              <text x="508" y="110" text-anchor="middle" fill="#64748B" font-size="11">ObjDet.getResult() &amp; OSD.createBitmap()</text>
+
+              <!-- Decision: Count > 0? -->
+              <polygon points="508,146 594,180 508,214 422,180" fill="#ECFEFF" stroke="#0891B2" stroke-width="1.8"/>
+              <text x="508" y="184" text-anchor="middle" fill="#155E75" font-size="11.5" font-weight="700">偵測數量 &gt; 0？</text>
+
+              <!-- Yes: Draw OSD -->
+              <rect x="650" y="146" width="262" height="68" rx="10" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+              <text x="781" y="169" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700">換算 1080p 座標並繪製 OSD</text>
+              <text x="781" y="188" text-anchor="middle" fill="#334155" font-size="11">OSD.drawRect(白框) + drawText(青字)</text>
+              <text x="781" y="204" text-anchor="middle" fill="#64748B" font-size="10.5">同步輸出偵測物件與座標至序列埠</text>
+
+              <!-- OSD.update -->
+              <rect x="378" y="246" width="260" height="46" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>
+              <text x="508" y="274" text-anchor="middle" fill="#4338CA" font-size="12" font-weight="700">OSD.update(CHANNEL) 更新串流畫面</text>
+
+              <!-- Decision: paper detected & score >= threshold -->
+              <polygon points="508,316 614,358 508,400 402,358" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+              <text x="508" y="354" text-anchor="middle" fill="#92400E" font-size="11" font-weight="700">偵測到 paper 且</text>
+              <text x="508" y="370" text-anchor="middle" fill="#92400E" font-size="11" font-weight="700">已過 2 秒冷卻？</text>
+
+              <!-- Yes: Buzzer On -->
+              <rect x="650" y="324" width="262" height="68" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+              <text x="781" y="347" text-anchor="middle" fill="#B45309" font-size="12" font-weight="700">觸發蜂鳴器提示音</text>
+              <text x="781" y="366" text-anchor="middle" fill="#78350F" font-size="11">tone(Pin 8, 1200Hz) 記錄時間戳</text>
+              <text x="781" y="383" text-anchor="middle" fill="#92400E" font-size="10.5">滿 200ms 時由 millis() 自動 noTone()</text>
+
+              <!-- Delay 100ms -->
+              <rect x="378" y="434" width="260" height="50" rx="10" fill="#0F172A"/>
+              <text x="508" y="456" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">檢查發聲逾時關閉 + delay(100)</text>
+              <text x="508" y="474" text-anchor="middle" fill="#94A3B8" font-size="10.5">等待下一輪推論結果並回到迴圈頂端</text>
+
+              <!-- Loop internal arrows -->
+              <line x1="508" y1="122" x2="508" y2="142" stroke="#475569" stroke-width="1.8" marker-end="url(#fArrow)"/>
+              <line x1="594" y1="180" x2="646" y2="180" stroke="#059669" stroke-width="1.8" marker-end="url(#fArrowGreen)"/>
+              <text x="618" y="172" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="700">是</text>
+              <!-- Yes draw OSD merges back to OSD.update -->
+              <path d="M 781 214 L 781 269 L 642 269" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#fArrow)"/>
+              <!-- No count > 0 goes directly to OSD.update -->
+              <line x1="508" y1="214" x2="508" y2="242" stroke="#DC2626" stroke-width="1.8" marker-end="url(#fArrowRed)"/>
+              <text x="494" y="232" text-anchor="end" fill="#DC2626" font-size="10.5" font-weight="700">否</text>
+              <!-- OSD.update to paper check -->
+              <line x1="508" y1="292" x2="508" y2="312" stroke="#475569" stroke-width="1.8" marker-end="url(#fArrow)"/>
+              <!-- Paper check Yes to Buzzer -->
+              <line x1="614" y1="358" x2="646" y2="358" stroke="#059669" stroke-width="1.8" marker-end="url(#fArrowGreen)"/>
+              <text x="630" y="349" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="700">是</text>
+              <!-- Buzzer to delay -->
+              <path d="M 781 392 L 781 459 L 642 459" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#fArrow)"/>
+              <!-- Paper check No to delay -->
+              <line x1="508" y1="400" x2="508" y2="430" stroke="#DC2626" stroke-width="1.8" marker-end="url(#fArrowRed)"/>
+              <text x="494" y="420" text-anchor="end" fill="#DC2626" font-size="10.5" font-weight="700">否</text>
+              <!-- Loop return arrow -->
+              <path d="M 378 459 L 356 459 L 356 95 L 374 95" fill="none" stroke="#0891B2" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#fArrow)"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Interactive Code Viewer -->
+        <div class="card code-card mt-24">
+          <div class="code-header">
+            <div>
+              <h4>關鍵韌體程式碼解析（Wi-Fi 帳密已去識別化）</h4>
+              <p class="code-sub">點選下方頁籤檢視雙通道配置、OSD 疊加與非阻塞蜂鳴器控制實作</p>
+            </div>
+            <div class="code-tabs" role="tablist">
+              <button class="code-tab active" data-tab="dual" role="tab" aria-selected="true">雙通道與模型設定</button>
+              <button class="code-tab" data-tab="osd" role="tab" aria-selected="false">OSD 辨識框繪製</button>
+              <button class="code-tab" data-tab="buzzer" role="tab" aria-selected="false">非阻塞蜂鳴器警示</button>
+            </div>
+          </div>
+
+          <pre class="code-block active" id="tab-dual"><code>// 雙通道影像設定：CH0 供 1080p RTSP 串流，CH3 供低解析度 RGB 進行 AI 推論
+#define CHANNEL   0
+#define CHANNELNN 3
+#define NNWIDTH   576
+#define NNHEIGHT  320
+
+VideoSetting config(VIDEO_FHD, 30, VIDEO_H264, 0);
+VideoSetting configNN(NNWIDTH, NNHEIGHT, 10, VIDEO_RGB, 0);
+
+// 限制 RTSP 串流位元率為 2 Mbps，避免手機熱點頻寬壅塞造成高延遲
+config.setBitrate(2 * 1024 * 1024);
+Camera.configVideoChannel(CHANNEL, config);
+Camera.configVideoChannel(CHANNELNN, configNN);
+Camera.videoInit();
+
+// 啟動 RTSP 伺服器與 YOLOv7-tiny 物件偵測模型
+rtsp.configVideo(config);
+rtsp.begin();
+ObjDet.configVideo(configNN);
+ObjDet.modelSelect(OBJECT_DETECTION, DEFAULT_YOLOV7TINY, NA_MODEL, NA_MODEL);
+ObjDet.begin();</code></pre>
+
+          <pre class="code-block" id="tab-osd"><code>// 將 0.00 ~ 1.00 正規化偵測座標換算為 1920x1080 像素座標並疊加至串流影像
+OSD.createBitmap(CHANNEL);
+
+if (ObjDet.getResultCount() > 0) {
+    for (int i = 0; i &lt; ObjDet.getResultCount(); i++) {
+        int obj_type = results[i].type();
+        if (itemList[obj_type].filter) {
+            ObjectDetectionResult item = results[i];
+            int xmin = (int)(item.xMin() * im_w);
+            int xmax = (int)(item.xMax() * im_w);
+            int ymin = (int)(item.yMin() * im_h);
+            int ymax = (int)(item.yMax() * im_h);
+
+            // 繪製 3px 白色邊界框與青色類別＋信心分數標籤
+            OSD.drawRect(CHANNEL, xmin, ymin, xmax, ymax, 3, OSD_COLOR_WHITE);
+            char text_str[20];
+            snprintf(text_str, sizeof(text_str), "%s %d",
+                     itemList[obj_type].objectName, item.score());
+            OSD.drawText(CHANNEL, xmin, ymin - OSD.getTextHeight(CHANNEL),
+                         text_str, OSD_COLOR_CYAN);
+        }
+    }
+}
+OSD.update(CHANNEL);</code></pre>
+
+          <pre class="code-block" id="tab-buzzer"><code>// 非阻塞式蜂鳴器警示：利用 millis() 溢位安全時間差控制發聲與 2 秒冷卻
+constexpr int          SPEAKER_PIN          = 8;
+constexpr uint8_t      PAPER_CLASS_ID       = 0;     // paper 類別編號
+constexpr int          CONFIDENCE_THRESHOLD = 8;     // 觸發門檻 (0~100)
+constexpr unsigned int BEEP_FREQ_HZ         = 1200;  // 提示音頻率
+constexpr uint32_t     BEEP_DURATION_MS     = 200;   // 單次發聲 200 ms
+constexpr uint32_t     BEEP_COOLDOWN_MS     = 2000;  // 2 秒冷卻避免連續尖叫
+
+void updateSpeakerAlert(bool detected) {
+    uint32_t now = millis();
+
+    if (isBeeping &amp;&amp; (uint32_t)(now - beepStartMs) &gt;= BEEP_DURATION_MS) {
+        noTone(SPEAKER_PIN);
+        isBeeping = false;
+    }
+
+    if (detected &amp;&amp; !isBeeping &amp;&amp; (uint32_t)(now - lastBeepMs) &gt;= BEEP_COOLDOWN_MS) {
+        tone(SPEAKER_PIN, BEEP_FREQ_HZ);
+        isBeeping   = true;
+        beepStartMs = now;
+        lastBeepMs  = now;
+        Serial.println("[ALERT] Paper detected -&gt; BEEP");
+    }
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: 軟硬體整合與除錯 -->
+    <section id="sec-debug" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">06</span>
+          <div>
+            <h2>軟硬體整合與除錯</h2>
+            <p class="section-desc">記錄實際開發過程中遇到的關鍵除錯事件，以及確保軟硬體穩定協作的整合設計重點</p>
+          </div>
+        </div>
+
+        <!-- Real Troubleshooting Highlight -->
+        <div class="card debug-featured">
+          <div class="debug-badge-row">
+            <span class="pill pill-red">實作除錯紀錄</span>
+            <span class="pill pill-green">已解決並建立標準燒錄 SOP</span>
+          </div>
+          <h3>問題事件：韌體上傳屢次跳出 Error，反覆排查程式卻找不出語法錯誤</h3>
+          <div class="debug-cols">
+            <div class="debug-col">
+              <h5>狀況與誤判原因</h5>
+              <p>
+                在 Arduino IDE 編譯完成並嘗試將程式燒錄進 AMB82-Mini 時，終端機頻繁跳出上傳失敗（Upload Error）。初期以為是
+                YOLOv7-tiny 模型路徑、標頭檔或蜂鳴器程式碼有 Bug，花了相當多時間反覆檢查程式邏輯與重新編譯。
+              </p>
+            </div>
+            <div class="debug-col">
+              <h5>真正根因與解決方案</h5>
+              <p>
+                最後確認是<strong>未確實操作 AMB82-Mini 板載硬體按鍵進入燒錄模式（UART Download Mode）</strong>所致。建立標準燒錄順序後即完全排除問題：
+              </p>
+              <ol class="sop-list">
+                <li>按住開發板上的 <strong>UART Download（燒錄鍵）</strong>不放。</li>
+                <li>短按一下 <strong>Reset（重置鍵）</strong>後放開，再放開燒錄鍵。</li>
+                <li>點擊 Arduino IDE 的 <strong>Upload</strong> 進行燒錄，完成後再按一次 Reset 執行程式。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hardware & Software Integration Checkpoints -->
+        <div class="integration-grid mt-24">
+          <article class="card int-card">
+            <span class="int-tag">網路與串流整合</span>
+            <h4>RTSP 頻寬控管與熱點同網段連線</h4>
+            <p>
+              若直接以未限速的 1080p 影像經由手機熱點推送，容易造成封包堆積與畫面卡頓。程式中特別加入
+              <code>config.setBitrate(2 * 1024 * 1024)</code> 將串流限速在 2 Mbps，並透過序列埠即時印出
+              <code>rtsp://&lt;IP&gt;:&lt;Port&gt;</code>，方便快速確認連線網址並維持 0.5～1 秒低延遲。
+            </p>
+          </article>
+
+          <article class="card int-card">
+            <span class="int-tag">硬體介面與即時性</span>
+            <h4>蜂鳴器 Pin 8 接線與非阻塞計時整合</h4>
+            <p>
+              將蜂鳴器連接至 AMB82-Mini PWM 腳位（<code>Pin 8</code>）並與系統共地。軟體端捨棄會鎖死 CPU 的
+              <code>delay()</code> 發聲寫法，改用 <code>millis()</code> 狀態機搭配 2 秒冷卻時間，確保紙屑持續停留於鏡頭前時不會連續尖叫，亦不干擾 RTSP 畫面更新。
+            </p>
+          </article>
+
+          <article class="card int-card">
+            <span class="int-tag">模型與標籤對應</span>
+            <h4>自訂 YOLOv7-tiny 類別編號對齊</h4>
+            <p>
+              自訓練模型匯入 Ameba Pro2 SDK 後，必須同步確認 <code>ObjectClassList.h</code> 中的類別名稱
+              <code>paper</code>（對應 <code>PAPER_CLASS_ID = 0</code>）與過濾旗標（<code>filter</code>）已正確啟用，才能讓 OSD 與蜂鳴器邏輯精準觸發。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: 系統驗證流程 -->
+    <section id="sec-verify" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">07</span>
+          <div>
+            <h2>系統驗證流程</h2>
+            <p class="section-desc">從單機上電、熱點串流到正負樣本辨識與蜂鳴器反應，逐步驗證系統完整性</p>
+          </div>
+        </div>
+
+        <div class="verify-flow">
+          <div class="verify-step">
+            <span class="v-num">Step 1</span>
+            <h4>供電與熱點連線驗證</h4>
+            <p>USB 供電啟動 AMB82-Mini，於序列埠確認連上手機熱點並取得 RTSP 串流網址。</p>
+          </div>
+          <div class="verify-step">
+            <span class="v-num">Step 2</span>
+            <h4>手機 VLC 串流延遲測試</h4>
+            <p>開啟 VLC Media Player 連入 RTSP 網址，揮動測試物或轉動鏡頭觀察畫面流暢度與延遲。</p>
+          </div>
+          <div class="verify-step">
+            <span class="v-num">Step 3</span>
+            <h4>紙屑正樣本辨識測試</h4>
+            <p>於室內地面放置 1～2 張揉皺紙屑，對準鏡頭檢查白框位置、<code>paper</code> 信心值與蜂鳴器發聲。</p>
+          </div>
+          <div class="verify-step">
+            <span class="v-num">Step 4</span>
+            <h4>移開鏡頭與負樣本驗證</h4>
+            <p>將鏡頭移開對準人物、鞋履、水瓶與空地面，確認框選立即消失且蜂鳴器停止，無持續誤判。</p>
+          </div>
+        </div>
+
+        <div class="card table-card mt-24">
+          <div class="table-head">
+            <h4>實機測試驗證結果表</h4>
+            <span class="pill pill-green">全數 4 項核心驗證通過</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>測試項目</th>
+                  <th>測試條件與方式</th>
+                  <th>實測觀察結果</th>
+                  <th>判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>紙屑靜態辨識（正樣本）</strong></td>
+                  <td>於深色斑點地面放置 1～2 張白色紙屑，將鏡頭對準地面</td>
+                  <td>VLC 畫面即時出現白色邊界框與青色標籤，實測信心分數達 <strong>87%～96%</strong>（畫面顯示 <code>paper 90</code>、<code>paper 92</code>、<code>paper 96</code>）</td>
+                  <td><span class="status-pass">通過</span></td>
+                </tr>
+                <tr>
+                  <td><strong>移開與非目標測試（負樣本）</strong></td>
+                  <td>將鏡頭抬起掃描周圍人員、拖鞋、寶特瓶與無紙屑地板</td>
+                  <td>紙屑離開畫面後 OSD 辨識框即刻消失，對非紙屑物體無持續誤判，蜂鳴器保持靜音</td>
+                  <td><span class="status-pass">通過</span></td>
+                </tr>
+                <tr>
+                  <td><strong>手機熱點與 VLC 串流</strong></td>
+                  <td>AMB82-Mini 連線手機 Wi-Fi 熱點，手機端以 VLC 接收 1080p RTSP</td>
+                  <td>連線穩定無斷訊，畫面清晰可辨讀信心分數，實測端對端延遲約 <strong>0.5～1.0 秒</strong></td>
+                  <td><span class="status-pass">通過</span></td>
+                </tr>
+                <tr>
+                  <td><strong>蜂鳴器聲響與冷卻機制</strong></td>
+                  <td>鏡頭持續對準紙屑 5 秒以上，再移開後重新對準</td>
+                  <td>辨識到 <code>paper</code> 立即發出 1200 Hz 短嗶聲，依 2 秒間隔規律提醒；移開即停止，未造成畫面停頓</td>
+                  <td><span class="status-pass">通過</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: 成果展示 -->
+    <section id="sec-demo" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">08</span>
+          <div>
+            <h2>成果展示（實測影片與分段說明）</h2>
+            <p class="section-desc">完整記錄 AMB82-Mini 硬體運作、手機 VLC 即時辨識紙屑畫面與蜂鳴器發聲回饋</p>
+          </div>
+        </div>
+
+        <div class="demo-layout">
+          <div class="card video-card">
+            <div class="video-shell">
+              <video id="demoVideo" controls playsinline preload="metadata">
+                <source src="assets/demo.mp4" type="video/mp4" />
+                您的瀏覽器不支援內嵌影片播放，請<a href="assets/demo.mp4" download>點此下載實測影片</a>觀看。
+              </video>
+            </div>
+            <div class="video-footer">
+              <span>實機錄影｜含現場蜂鳴器 1200 Hz 提示音（建議開啟音量觀看）</span>
+              <a href="assets/demo.mp4" download class="download-link">下載原始影片</a>
+            </div>
+          </div>
+
+          <div class="demo-chapters">
+            <div class="card chapter-intro">
+              <h4>影片關鍵時刻導覽</h4>
+              <p>點擊下方時間軸卡片，可直接跳轉至對應實測片段檢視系統表現：</p>
+            </div>
+
+            <button type="button" class="chapter-btn active" data-time="0">
+              <span class="chapter-time">00:00</span>
+              <div>
+                <strong>硬體配置與地面紙屑就位</strong>
+                <p>AMB82-Mini 連接麵包板蜂鳴器模組並由筆電 USB 供電，鏡頭向下對準地面白色紙屑。</p>
+              </div>
+            </button>
+
+            <button type="button" class="chapter-btn" data-time="8">
+              <span class="chapter-time">00:08</span>
+              <div>
+                <strong>VLC 畫面即時框出 paper（信心值 90–92%）</strong>
+                <p>手機端 VLC Media Player 即時顯示 1080p 串流，白色框精準鎖定紙屑並標註青色 <code>paper 92</code>，同時聽見蜂鳴器嗶聲提醒。</p>
+              </div>
+            </button>
+
+            <button type="button" class="chapter-btn" data-time="19">
+              <span class="chapter-time">00:19</span>
+              <div>
+                <strong>負樣本測試：移開鏡頭即消除辨識框</strong>
+                <p>鏡頭抬起對準人物與水瓶等非目標物，OSD 辨識框隨即消失且蜂鳴器停止鳴叫，驗證無誤報。</p>
+              </div>
+            </button>
+
+            <button type="button" class="chapter-btn" data-time="32">
+              <span class="chapter-time">00:32</span>
+              <div>
+                <strong>再次對準紙屑：快速重新鎖定（信心值達 96%）</strong>
+                <p>鏡頭重新朝向地面紙屑後，約 0.5～1 秒內即於 VLC 畫面再次框出目標並顯示高達 <code>paper 96</code> 的信心值。</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: 個人心得報告 -->
+    <section id="sec-reflection" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-index">09</span>
+          <div>
+            <h2>個人心得報告</h2>
+            <p class="section-desc">從資料標註、模型訓練到嵌入式開發板除錯的實戰收穫</p>
+          </div>
+        </div>
+
+        <article class="card reflection-card">
+          <div class="reflection-quote">
+            「最累也最好玩的，就是用 Roboflow 親手標註 200 張紙屑照片的過程——但當最後在手機 VLC 上看到自己標註的 <code>paper</code> 被成功框出來、蜂鳴器響起的那一刻，一切都非常有成就感！」
+          </div>
+
+          <div class="reflection-body">
+            <p>
+              在這次基於 AMB82-Mini 的紙屑影像辨識與無線串流系統實作中，我第一次完整走過「從零建立嵌入式 AI 應用」的流程：不只是套用現成範例，而是親自拍攝紙屑照片、使用 <strong>Roboflow</strong> 逐張手動框選 200 張 <code>paper</code> 資料、放進 Google Colab 訓練 <strong>YOLOv7-tiny</strong> 模型，最後再轉檔整合進 Ameba Pro2 開發板並串接手機熱點與 VLC 串流。
+            </p>
+            <p>
+              整個過程中讓我印象最深刻、覺得最累卻也最好玩的環節，就是標註資料集的半小時。雖然重複拉框標註 200 張照片相當耗費眼力與耐心，但也讓我實際體會到 AI 模型的辨識準確度高度仰賴乾淨、精準的訓練資料。當最終把模型部署到 AMB82-Mini 上，在手機螢幕看到自己親手標註的 <code>paper</code> 以高達 90% 以上的信心值被穩穩框出來，同時蜂鳴器即時發出提示音，那種把軟體模型與實體硬體真正打通的成就感非常強烈。
+            </p>
+            <p>
+              此外，在軟硬體整合除錯階段也學到寶貴的一課——前期因為燒錄時常忘記先按板子上的燒錄鍵，看到錯誤訊息就直覺以為是程式寫錯，反覆 Debug 了很久才發現是硬體操作流程問題。這讓我明白在嵌入式系統開發中，除錯不能只盯著程式碼看，必須同時檢查硬體狀態、按鍵順序與接線配置。這次完成的即時辨識、RTSP 串流與蜂鳴器警示系統，已為後續擴充自主移動與清掃機構打下紮實的視覺感知基礎。
+            </p>
+          </div>
+
+          <div class="reflection-sign">
+            <span>撰寫人：電機 3A 01353016 陳畇辰</span>
+            <span>平台：AMB82-Mini + YOLOv7-tiny + RTSP / VLC</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>基於 AMB82-Mini 之即時紙屑影像辨識與無線串流監控系統</strong>
+        <p>電機 3A 01353016 陳畇辰｜嵌入式 AI 實作專題網頁報告</p>
+      </div>
+      <a href="#top" class="back-top">回到頂部 ↑</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
